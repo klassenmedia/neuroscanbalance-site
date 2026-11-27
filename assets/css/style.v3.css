@@ -328,6 +328,14 @@ h2.section-title{font-size:2.2rem;font-weight:800;color:var(--navy);line-height:
 .testi-card p{font-size:14.5px;color:rgba(255,255,255,.82);line-height:1.7;margin-bottom:1rem;font-style:italic;}
 .testi-src{font-size:12px;color:rgba(255,255,255,.4);font-style:normal;font-weight:600;}
 .testi-heart svg{width:15px;height:15px;stroke:rgba(255,255,255,.2);fill:none;stroke-width:1.8;margin-top:.9rem;}
+/* Video-Erfahrungsbericht: Hochformat (9:16), deshalb schmal begrenzt und
+   zentriert, sonst sprengt es den Abschnitt. preload="none" im HTML, damit
+   die 5 MB erst beim Klick geladen werden und nicht bei jedem Seitenaufruf. */
+.testi-video{max-width:300px;margin:0 auto 1.6rem;}
+.testi-video video{width:100%;height:auto;display:block;border-radius:12px;
+  background:#000;border:1px solid rgba(255,255,255,.12);}
+.testi-video-cap{margin-top:.7rem;text-align:center;font-size:12.5px;
+  color:rgba(255,255,255,.45);line-height:1.5;}
 .testi-note{text-align:center;color:rgba(255,255,255,.35);font-size:13px;margin-top:2rem;}
 
 /* ── FAQ + CALENDAR ── */
