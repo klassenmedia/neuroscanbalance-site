@@ -1,16 +1,4 @@
 {
   "_hinweis": "Blog-Planer. Jeder Eintrag = ein fertiger Entwurf unter blog/drafts/<slug>.html, der automatisch am 'publish'-Datum live geht. Datum im Format JJJJ-MM-TT. Reihenfolge egal. Wer schon veröffentlicht ist, wird aus dieser Liste automatisch entfernt.",
-  "posts": [
-    {
-      "slug": "seltene-syndrome-rett-ergaenzende-begleitung",
-      "publish": "2026-12-10",
-      "title": "Seltene Syndrome: Was ich anbieten kann und was nicht",
-      "category": "Für Kinder",
-      "image": "slide-8.webp",
-      "imageAlt": "Sanfte motorische Arbeit mit einem Kind am Balance-Element – NeuroScanBalance Bad Essen",
-      "excerpt": "Familien mit einer seltenen Diagnose haben meist alles gelesen. Warum ich hier besonders deutlich keine Heilung verspreche.",
-      "dateLabel": "10. Dezember 2026",
-      "readMin": 5
-    }
-  ]
+  "posts": []
 }
