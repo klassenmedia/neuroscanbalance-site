@@ -116,48 +116,57 @@ document.querySelectorAll('a[href^="#"]').forEach(function(a){
   });
 });
 
-/* Intensiv-Termine: nur noch kommende Termine sind anklickbar.
-   Abgleich mit dem heutigen Datum bei jedem Seitenaufruf – vergangene
-   Termine werden automatisch nicht mehr verlinkt (bleiben als Historie sichtbar). */
+/* Intensiv-Termine. Zwei Dinge passieren hier bei jedem Seitenaufruf:
+   1. Kommende Termine werden anklickbar und fuehren aufs Anmeldeformular.
+   2. Termine, die inzwischen vorbei sind, verschwinden aus der Liste und
+      zaehlen stattdessen in die Bilanz ("X Intensive bereits durchgefuehrt").
+   Dadurch muss niemand nachpflegen: Sobald ein Wochenende vorbei ist, rueckt
+   es beim naechsten Aufruf von selbst aus der Liste in die Zahl.
+   Die Basiszahl steht als data-durchgefuehrt am <ul> und zaehlt die Termine,
+   die frueher einmal auf der Seite standen. */
 (function(){
   var liste = document.getElementById('intensiv-liste');
   if(!liste) return;
   var heute = new Date(); heute.setHours(0,0,0,0);
   var offen = 0;
-  liste.querySelectorAll('li').forEach(function(li){
+  var durchgefuehrt = parseInt(liste.getAttribute('data-durchgefuehrt') || '0', 10);
+  if(isNaN(durchgefuehrt)) durchgefuehrt = 0;
+
+  Array.prototype.slice.call(liste.querySelectorAll('li')).forEach(function(li){
     var end = li.getAttribute('data-end');
     var key = li.getAttribute('data-key');
     var endDate = end ? new Date(end + 'T23:59:59') : null;
-    if(endDate && !isNaN(endDate) && endDate >= heute && key){
+    if(!endDate || isNaN(endDate)) return;
+
+    if(endDate < heute){
+      // vorbei: raus aus der Liste, rein in die Bilanz
+      durchgefuehrt++;
+      li.parentNode.removeChild(li);
+      return;
+    }
+    if(key){
       li.classList.add('int-offen');
       li.setAttribute('role','link');
       li.setAttribute('tabindex','0');
-      li.setAttribute('aria-label', li.textContent.replace(/\s+/g,' ').trim() + ' – jetzt anmelden');
+      li.setAttribute('aria-label', li.textContent.replace(/\s+/g,' ').trim() + ' \u2013 jetzt anmelden');
       var go = function(){ window.location.href = 'anmeldung.html?t=' + encodeURIComponent(key); };
       li.addEventListener('click', go);
       li.addEventListener('keydown', function(e){ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); go(); } });
       offen++;
-    } else if(endDate && !isNaN(endDate) && endDate < heute){
-      li.classList.add('int-vorbei');
     }
   });
+
+  var anzahl = document.getElementById('intensiv-anzahl');
+  if(anzahl){ anzahl.textContent = durchgefuehrt; }
+
   var hint = document.getElementById('intensiv-hint');
   if(hint && offen > 0){ hint.hidden = false; }
 
-  /* Vergangene Termine einklappen: Sie bleiben erreichbar (sie zeigen, wie
-     regelmaessig Intensives stattfinden), machen die Liste aber nicht mehr
-     unnoetig lang. Wird hier im Browser gebaut, damit sich die Aufteilung
-     mit dem Datum von selbst verschiebt. */
-  var vorbei = liste.querySelectorAll('li.int-vorbei');
-  if(vorbei.length){
-    var box = document.createElement('details');
-    box.className = 'int-archiv';
-    var titel = document.createElement('summary');
-    titel.textContent = 'Bereits stattgefundene Termine (' + vorbei.length + ')';
-    box.appendChild(titel);
-    var ul = document.createElement('ul');
-    Array.prototype.forEach.call(vorbei, function(li){ ul.appendChild(li); });
-    box.appendChild(ul);
-    liste.parentNode.insertBefore(box, liste);
+  // Falls irgendwann kein Termin mehr offen ist, nicht mit leerer Liste dastehen.
+  if(offen === 0){
+    var leer = document.createElement('li');
+    leer.className = 'int-leer';
+    leer.textContent = 'Neue Termine sind in Planung \u2013 sprich mich gerne direkt an.';
+    liste.appendChild(leer);
   }
 })();
