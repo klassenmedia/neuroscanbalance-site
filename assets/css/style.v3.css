@@ -692,6 +692,14 @@ footer ul li a:hover{color:rgba(255,255,255,.85);}
   .legal-content{padding:2rem 1.2rem 4rem;}
 }
 
+/* Auf dem Handy gehen die grossen orangen Buttons ueber die volle Breite -
+   'Termin buchen' im Hero wie 'Jetzt anmelden' im Intensive-Bereich.
+   align-self:stretch ist noetig, weil .btn-hero sonst flex-start hat. */
+@media(max-width:600px){
+  .btn-hero{display:flex;width:100%;align-self:stretch;
+    justify-content:center;padding-left:18px;padding-right:18px;}
+}
+
 @media(max-width:480px){
   .nav-logo-img{height:26px;}
   .nav-logo-city{display:none;}
