@@ -46,13 +46,6 @@
           <label for="intensive">Ort &amp; Termin <span class="req">*</span></label>
           <select id="intensive" name="intensive" required>
             <option value="" selected disabled>Bitte auswählen …</option>
-            <option value="Wesel · 21.08. – 23.08.2026" data-key="w-0821" data-end="2026-08-23">Wesel · 21.08. – 23.08.2026</option>
-            <option value="Paderborn · 25.09. – 27.09.2026" data-key="pb-0925" data-end="2026-09-27">Paderborn · 25.09. – 27.09.2026</option>
-            <option value="Bad Essen · 09.10. – 11.10.2026" data-key="be-1009" data-end="2026-10-11">Bad Essen · 09.10. – 11.10.2026</option>
-            <option value="Wesel · 16.10. – 18.10.2026" data-key="w-1016" data-end="2026-10-18">Wesel · 16.10. – 18.10.2026</option>
-            <option value="Paderborn · 06.11. – 08.11.2026" data-key="pb-1106" data-end="2026-11-08">Paderborn · 06.11. – 08.11.2026</option>
-            <option value="Hamburg · 20.11. – 22.11.2026" data-key="h-1120" data-end="2026-11-22">Hamburg · 20.11. – 22.11.2026</option>
-            <option value="Bad Essen · 04.12. – 06.12.2026" data-key="be-1204" data-end="2026-12-06">Bad Essen · 04.12. – 06.12.2026</option>
             <option value="Göttingen · 15.01. – 17.01.2027" data-key="go-0115" data-end="2027-01-17">Göttingen · 15.01. – 17.01.2027</option>
             <option value="Paderborn · 29.01. – 31.01.2027" data-key="pb-0129" data-end="2027-01-31">Paderborn · 29.01. – 31.01.2027</option>
             <option value="Bad Essen · 19.02. – 21.02.2027" data-key="be-0219" data-end="2027-02-21">Bad Essen · 19.02. – 21.02.2027</option>
@@ -203,32 +196,38 @@
     var sel = document.getElementById('intensive');
     if(!sel) return;
 
-    // 1. Abgelaufene Termine sperren: sichtbar bleiben sie, buchbar nicht.
-    //    Abgleich mit dem heutigen Datum bei jedem Seitenaufruf, damit die
-    //    Liste nicht von Hand gepflegt werden muss. Gleiche Logik wie die
-    //    Terminliste auf der Startseite (main.js).
+    // 1. Abgelaufene Termine ganz aus der Auswahl nehmen - gleiche Logik wie
+    //    die Terminliste auf der Startseite. Abgleich mit dem heutigen Datum
+    //    bei jedem Seitenaufruf, damit niemand nachpflegen muss.
     var heute = new Date(); heute.setHours(0,0,0,0);
+    var vorbeiKeys = {};
     Array.prototype.slice.call(sel.options).forEach(function(o){
       var end = o.getAttribute('data-end');
       if(!end) return;
       var endDate = new Date(end + 'T23:59:59');
       if(!isNaN(endDate) && endDate < heute){
-        o.disabled = true;
-        if(o.text.indexOf(' · vorbei') === -1){ o.text = o.text + ' · vorbei'; }
+        vorbeiKeys[o.getAttribute('data-key')] = true;
+        o.parentNode.removeChild(o);
       }
     });
 
-    // 2. Vorauswahl aus dem Link - aber nie auf einen abgelaufenen Termin.
+    // 2. Vorauswahl aus dem Link. Zeigt ein alter Link auf einen Termin, den
+    //    es nicht mehr gibt, kommt stattdessen der Hinweis darunter.
     var key = (p.get('t') || '').trim();
     var want = (p.get('intensive') || '').trim();
-    var abgelaufen = false;
-    for(var i=0;i<sel.options.length;i++){
-      var o = sel.options[i];
-      if(!((key && o.getAttribute('data-key') === key) ||
-           (want && o.value.indexOf(want) === 0))) continue;
-      if(o.disabled){ abgelaufen = true; break; }
-      sel.selectedIndex = i; break;
+    var gefunden = false;
+    if(!(key && vorbeiKeys[key])){
+      for(var i=0;i<sel.options.length;i++){
+        var o = sel.options[i];
+        if((key && o.getAttribute('data-key') === key) ||
+           (want && o.value.indexOf(want) === 0)){ sel.selectedIndex = i; gefunden = true; break; }
+      }
     }
+    // Der Link nennt einen Termin, den es nicht (mehr) gibt: entweder weil er
+    // gerade abgelaufen ist oder weil er laengst aus der Liste genommen wurde.
+    // Beide Faelle fuehren zum selben Hinweis, sonst steht der Besucher vor
+    // einem Formular ohne Vorauswahl und ohne Erklaerung.
+    var abgelaufen = !!((key || want) && !gefunden);
     if(abgelaufen){
       var hinweis = document.getElementById('termin-vorbei');
       if(hinweis){ hinweis.hidden = false; }
