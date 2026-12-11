@@ -692,11 +692,11 @@ footer ul li a:hover{color:rgba(255,255,255,.85);}
   .legal-content{padding:2rem 1.2rem 4rem;}
 }
 
-/* Auf dem Handy geht der Anmelde-Button im Intensive-Bereich ueber die
-   volle Breite. Betrifft bewusst NUR diesen Button, nicht den im Hero:
-   .btn-hero hat sonst align-self:flex-start und bleibt dort inline. */
+/* Auf dem Handy gehen die grossen orangen Buttons ueber die volle Breite -
+   'Termin buchen' im Hero wie 'Jetzt anmelden' im Intensive-Bereich.
+   align-self:stretch ist noetig, weil .btn-hero sonst flex-start hat. */
 @media(max-width:600px){
-  .intensiv-text .btn-hero{display:flex;width:100%;align-self:stretch;
+  .btn-hero{display:flex;width:100%;align-self:stretch;
     justify-content:center;padding-left:18px;padding-right:18px;}
 }
 
